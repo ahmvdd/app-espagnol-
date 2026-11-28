@@ -154,3 +154,6 @@ main > h2,main section > h2,.idees h2{position:relative}
 .doc-vocab-grille>div{display:flex;align-items:center;gap:1.5mm}
 .doc-lettres li{display:flex;align-items:center;gap:1.5mm}
 .doc-lignes span{border-bottom:.3mm dashed #8a94b0}
+/* Documents seuls (PDF) et impression : jamais d'animation, sinon la page peut être capturée invisible */
+html.doc-seul *,html.doc-seul *::before,html.doc-seul *::after{animation:none!important;transition:none!important}
+@media print{*,*::before,*::after{animation:none!important;transition:none!important}}
