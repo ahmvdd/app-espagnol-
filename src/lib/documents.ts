@@ -2,6 +2,7 @@ import type { Axe, Niveau, Theme } from '../content/types';
 import { COULEUR, CECRL, GRAMMAIRE } from './content';
 import { esc } from './ui';
 import { ouvrirOverlay } from './overlay';
+import { picto, pictoHtml } from './pictos';
 
 /** Hasard reproductible : la fiche et son corrigé tirent toujours les mêmes éléments. */
 function rng(seed: string) {
@@ -28,8 +29,13 @@ export const DOCS: Record<DocType, { label: string; icon: string; eleve: boolean
 export const fichierPdf = (n: Niveau, axe: Axe, t: Theme, type: DocType) =>
   `${n}_axe${axe.n}_chapitre${axe.themes.indexOf(t) + 1}_${type}.pdf`;
 
+/** 4 images du vocabulaire du chapitre, en autocollants dans l'en-tête. */
+const stickers = (t: Theme) => [...new Set(t.vocab.map(([, fr]) => picto(fr)).filter(Boolean))].slice(0, 4)
+  .map((p, i) => `<span class="doc-sticker s${i}">${p}</span>`).join('');
+
 const entete = (n: Niveau, axe: Axe, t: Theme, type: string, nom = true) => `
   <header class="doc-tete" style="--c:${COULEUR[n]}">
+    <div class="doc-stickers" aria-hidden="true">${stickers(t)}</div>
     <div class="doc-ligne-haut"><span class="doc-site">${SITE_NOM}</span><span class="doc-niv">${n} · ${CECRL[n]}</span> <span class="doc-type">${type}</span></div>
     <h1 lang="es">${esc(t.titre)}</h1>
     <p>Axe ${axe.n} · ${esc(axe.titre)} — ${esc(t.objet)}</p>
@@ -41,7 +47,7 @@ export function cours(n: Niveau, axe: Axe, t: Theme): string {
     ${entete(n, axe, t, 'Cours')}
     <section class="doc-bloc"><h2>🎯 Ce que j’apprends</h2><ul>${t.notions.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
     <section class="doc-bloc"><h2 lang="es">📚 El vocabulario</h2>
-      <table class="doc-vocab">${t.vocab.map(([es, fr]) => `<tr><td lang="es"><strong>${esc(es)}</strong></td><td>${esc(fr)}</td></tr>`).join('')}</table></section>
+      <table class="doc-vocab">${t.vocab.map(([es, fr]) => `<tr><td class="doc-picto">${pictoHtml(es, fr)}</td><td lang="es"><strong>${esc(es)}</strong></td><td>${esc(fr)}</td></tr>`).join('')}</table></section>
     <section class="doc-bloc"><h2 lang="es">💬 Frases útiles</h2><ul lang="es">${t.phrases.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
     <section class="doc-bloc doc-culture"><h2 lang="es">🌎 Lo que aprendí sobre el mundo hispánico</h2><ul>${t.culture.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>
     <section class="doc-bloc"><h2 lang="es">🗣 ¡A hablar!</h2><ol lang="es">${t.parole.map(p => `<li>${esc(p)}</li>`).join('')}</ol></section>
@@ -55,7 +61,7 @@ export function synthese(n: Niveau, axe: Axe, t: Theme): string {
     ${entete(n, axe, t, 'Synthèse', false)}
     <section class="doc-bloc"><h2>🎯 Les notions du chapitre</h2><ul>${t.notions.map(x => `<li>${esc(x)}</li>`).join('')}</ul></section>
     <section class="doc-bloc"><h2 lang="es">📚 Vocabulario esencial</h2>
-      <div class="doc-vocab-grille">${t.vocab.map(([es, fr]) => `<div><strong lang="es">${esc(es)}</strong> · ${esc(fr)}</div>`).join('')}</div></section>
+      <div class="doc-vocab-grille">${t.vocab.map(([es, fr]) => `<div>${pictoHtml(es, fr)} <strong lang="es">${esc(es)}</strong> · ${esc(fr)}</div>`).join('')}</div></section>
     <section class="doc-bloc"><h2>💬 Exemples à connaître</h2><ul lang="es">${t.phrases.map(p => `<li>${esc(p)}</li>`).join('')}</ul></section>
     <section class="doc-bloc doc-culture"><h2>🌎 À retenir sur le monde hispanique</h2><ul>${t.culture.map(c => `<li>${esc(c)}</li>`).join('')}</ul></section>
   </article>`;
@@ -87,15 +93,15 @@ const L = 'ABCDEFGH';
 
 function corpsFiche(e: Exos, corrige: boolean): string {
   return `
-    <section class="doc-bloc"><h2>Exercice 1 · Complète les phrases</h2>
-      <p class="doc-banque" lang="es">Banque de mots : ${e.banque.map(esc).join(' · ')}</p>
+    <section class="doc-bloc"><h2><span class="doc-ex-n">1</span> ✏️ Complète les phrases</h2>
+      <p class="doc-banque" lang="es"><span class="doc-banque-t">🧺 Banque de mots</span> ${e.banque.map(m => `<span class="doc-tag">${esc(m)}</span>`).join('')}</p>
       <ol lang="es">${e.trous.map(x => `<li>${esc(x.texte)}${corrige ? ` <span class="doc-rep">→ ${esc(x.mot)}</span>` : ''}</li>`).join('')}</ol></section>
-    <section class="doc-bloc"><h2>Exercice 2 · Relie le mot espagnol à sa traduction</h2>
+    <section class="doc-bloc"><h2><span class="doc-ex-n">2</span> 🔗 Relie le mot espagnol à sa traduction</h2>
       <div class="doc-relier">
         <ol>${e.relier.map(([es], j) => `<li lang="es">${esc(es)}${corrige ? ` <span class="doc-rep">→ ${L[e.lettres.indexOf(j)]}</span>` : ' •'}</li>`).join('')}</ol>
-        <ul class="doc-lettres">${e.lettres.map((k, i) => `<li>• ${L[i]}. ${esc(e.relier[k][1])}</li>`).join('')}</ul>
+        <ul class="doc-lettres">${e.lettres.map((k, i) => `<li>• ${L[i]}. ${pictoHtml(e.relier[k][0], e.relier[k][1])} ${esc(e.relier[k][1])}</li>`).join('')}</ul>
       </div></section>
-    <section class="doc-bloc"><h2>Exercice 3 · Produis des phrases</h2>
+    <section class="doc-bloc"><h2><span class="doc-ex-n">3</span> 💬 Produis des phrases</h2>
       <p>a) Écris une phrase en espagnol avec chacun de ces mots : <strong lang="es">${e.motsProd.map(esc).join(' · ')}</strong></p>
       ${corrige ? `<p class="doc-rep">Réponses libres. Vérifier le sens et les accords. Exemples du chapitre :</p><ul lang="es">${e.modeles.map(m => `<li class="doc-rep">${esc(m)}</li>`).join('')}</ul>`
         : '<div class="doc-lignes"><span></span><span></span><span></span></div>'}

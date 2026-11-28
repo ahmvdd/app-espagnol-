@@ -9,6 +9,8 @@ import { ouvrirBilan } from './profe/bilan';
 import { TOOLS, toolCard } from '../tools';
 import { $, $$, esc } from '../lib/ui';
 import { btnAide } from '../lib/aide';
+import { moisCourant, caseDuJour } from '../lib/calendario';
+import { svgSecretario, svgMiniProfe } from '../lib/illus';
 
 /** « Otra cita » : décalage gardé pour la journée sur cet appareil. */
 const KEY_CITA = 'rincon.cita';
@@ -62,6 +64,7 @@ export const inicio: View = el => {
   const { prenom: p, dedicace } = accueilPerso(state.reglages);
   const raccourcis = ['minuteur', 'ruleta', 'equipos'].map(id => TOOLS.find(t => t.id === id)!);
 
+  const mes = moisCourant(), hoy = caseDuJour(mes), avent = mes.id === 'diciembre';
   el.innerHTML = `
     <section class="hero">
       <img class="logo" src="/logo/clase-viva-transparent.png" alt="" width="80" height="80">
@@ -75,6 +78,16 @@ export const inicio: View = el => {
       <div class="row cita-tete"><span class="small">✨ Citation du jour</span><button class="btn ghost sm" id="otra-cita">Autre citation</button></div>
       <div id="cita" aria-live="polite">${cita(lireDecalage())}</div>
     </section>
+
+    <a class="cal-bandeau ${['septiembre', 'enero', 'febrero', 'abril', 'mayo', 'junio'].includes(mes.id) ? 'clair' : ''}" style="--fond:${mes.fond}" href="#/herramientas/calendario?mes=${mes.id}">
+      <span class="cb-ico" aria-hidden="true">${avent ? '🎄' : mes.deco[0]}</span>
+      <span><strong lang="es">${esc(mes.titulo)}</strong><span>${hoy >= 0 ? `Aujourd’hui : la case n° ${hoy + 1} vous attend !` : 'Une mini-activité de 5 minutes par case, sur les fêtes du mois.'}</span></span>
+      <span class="cb-go">Ouvrir ${avent ? '🎁' : '📅'}</span>
+    </a>
+    <div class="raccourcis">
+      <a class="raccourci r1" href="#/herramientas/ruleta-clase">${svgSecretario()}<span><strong lang="es">La ruleta de la clase</strong><span class="small rc-sous">Secrétaire, mini-prof, élève au hasard</span></span>${svgMiniProfe()}</a>
+      <a class="raccourci r2" href="#/profe/evaluations"><span class="ico" aria-hidden="true" style="font-size:2.6rem">📝</span><span><strong>Rattrapages</strong><span class="small">Qui doit rattraper, quel sujet, quels aménagements</span></span></a>
+    </div>
 
     <h2>Rituels du jour ${btnAide('rituels')}</h2>
     <div id="rituels"></div>

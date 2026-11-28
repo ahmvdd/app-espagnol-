@@ -1,0 +1,156 @@
+/* =========================================================
+   Habillage « collège » : couleurs, illustrations, animations.
+   Chargé après base.css : il ne change que l'apparence.
+   ========================================================= */
+:root{
+  --rojo:#e63946; --naranja:#ff8c42; --amarillo:#ffc93c; --verde:#2a9d8f; --azul:#3a86ff; --morado:#8338ec; --rosa:#ff5d8f;
+  --pastel-1:#fff1d6; --pastel-2:#e3f2ff; --pastel-3:#ffe3ec; --pastel-4:#e6f7ef; --pastel-5:#efe7ff;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pastel-1:#3a2f1a;--pastel-2:#1b2b45;--pastel-3:#3d2230;--pastel-4:#183329;--pastel-5:#2a2145}}
+:root[data-theme="dark"]{--pastel-1:#3a2f1a;--pastel-2:#1b2b45;--pastel-3:#3d2230;--pastel-4:#183329;--pastel-5:#2a2145}
+
+/* Fond de cahier avec petits dessins (étoiles, ronds, gribouillis) */
+html:not(.doc-seul) body{
+  background-color:var(--paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke-width='3' stroke-linecap='round' opacity='.16'%3E%3Cpath d='M30 40l6 12 13 2-9 9 2 13-12-6-12 6 2-13-9-9 13-2z' stroke='%23ffc93c'/%3E%3Ccircle cx='190' cy='50' r='12' stroke='%23ff5d8f'/%3E%3Cpath d='M150 170q10-14 20 0t20 0 20 0' stroke='%233a86ff'/%3E%3Cpath d='M50 180l14-14m0 14l-14-14' stroke='%232a9d8f'/%3E%3Cpath d='M110 100l10-18 10 18z' stroke='%238338ec'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:240px 240px;
+}
+
+/* Guirlande de papel picado sous l'en-tête */
+html:not(.doc-seul) header.top{border-bottom:0}
+html:not(.doc-seul) header.top::after{
+  content:"";position:absolute;left:0;right:0;bottom:-20px;height:22px;pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='22' viewBox='0 0 180 22'%3E%3Cpath d='M0 2Q90 8 180 2' stroke='%23b07a3a' stroke-width='1.2' fill='none'/%3E%3Cpath d='M4 3h28v12l-7 5-7-5-7 5-7-5z' fill='%23e63946'/%3E%3Cpath d='M40 4h28v12l-7 5-7-5-7 5-7-5z' fill='%23ffc93c'/%3E%3Cpath d='M76 5h28v12l-7 5-7-5-7 5-7-5z' fill='%233a86ff'/%3E%3Cpath d='M112 4h28v12l-7 5-7-5-7 5-7-5z' fill='%232a9d8f'/%3E%3Cpath d='M148 3h28v12l-7 5-7-5-7 5-7-5z' fill='%23ff5d8f'/%3E%3Cg fill='%23fff' opacity='.8'%3E%3Ccircle cx='18' cy='9' r='2.2'/%3E%3Ccircle cx='54' cy='10' r='2.2'/%3E%3Ccircle cx='90' cy='11' r='2.2'/%3E%3Ccircle cx='126' cy='10' r='2.2'/%3E%3Ccircle cx='162' cy='9' r='2.2'/%3E%3C/g%3E%3C/svg%3E") repeat-x;
+  background-size:180px 22px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.12));
+}
+html:not(.doc-seul) main{padding-top:2.2rem}
+
+/* Navigation : pastilles qui sautillent */
+nav a{transition:transform .15s,background .15s}
+nav a:hover{transform:translateY(-2px) rotate(-2deg)}
+
+/* Titres : surligneur et vague */
+main h1:not(.doc h1){text-decoration:underline wavy var(--amarillo);text-decoration-thickness:3px;text-underline-offset:.28em;text-decoration-skip-ink:none}
+main > h2,main section > h2,.idees h2{position:relative}
+.sec-n{display:inline-grid;place-items:center;min-width:1.9em;height:1.9em;padding:0 .3em;border-radius:999px;background:var(--niveau,var(--cobalt));color:#fff;font-size:.85em;margin-right:.25em;box-shadow:0 3px 0 rgba(0,0,0,.18);transform:rotate(-6deg)}
+
+/* Cartes et panneaux : coins plus ronds, ombre de carton */
+.panel{border-radius:20px;box-shadow:0 4px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.idees .panel:nth-child(1){background:var(--pastel-2);border-color:color-mix(in srgb,var(--azul) 35%,transparent)}
+.idees .panel:nth-child(2){background:var(--pastel-3);border-color:color-mix(in srgb,var(--rosa) 35%,transparent)}
+.culture{background:var(--pastel-4);position:relative;overflow:hidden}
+.culture::after{content:"🌎";position:absolute;right:-.6rem;bottom:-1.2rem;font-size:6rem;opacity:.18;transform:rotate(-12deg);pointer-events:none}
+.jouer{background:var(--pastel-1);position:relative;overflow:hidden}
+.jouer::after{content:"🎲";position:absolute;right:.6rem;top:.3rem;font-size:3.5rem;opacity:.25;animation:col-roule 6s ease-in-out infinite;pointer-events:none}
+.docs-eleves{background:var(--pastel-5)}
+@keyframes col-roule{50%{transform:rotate(25deg) translateY(4px)}}
+
+/* Cartes d'outils et de jeux : chacune sa couleur */
+.tool-card{border-width:2px;border-radius:22px;position:relative;overflow:hidden;transition:transform .18s cubic-bezier(.3,1.6,.5,1),box-shadow .18s}
+.tools .tool-card:nth-child(6n+1),.games .tool-card:nth-child(6n+1){background:var(--pastel-1)}
+.tools .tool-card:nth-child(6n+2),.games .tool-card:nth-child(6n+2){background:var(--pastel-2)}
+.tools .tool-card:nth-child(6n+3),.games .tool-card:nth-child(6n+3){background:var(--pastel-3)}
+.tools .tool-card:nth-child(6n+4),.games .tool-card:nth-child(6n+4){background:var(--pastel-4)}
+.tools .tool-card:nth-child(6n+5),.games .tool-card:nth-child(6n+5){background:var(--pastel-5)}
+.tools .tool-card:nth-child(6n+6),.games .tool-card:nth-child(6n+6){background:color-mix(in srgb,var(--amarillo) 20%,var(--surface))}
+.tool-card .ico{font-size:2.6rem;display:inline-block;transition:transform .3s}
+.tool-card:hover{transform:translateY(-4px) rotate(-1deg);box-shadow:0 8px 0 color-mix(in srgb,var(--line) 90%,transparent)}
+.tool-card:hover .ico{transform:scale(1.18) rotate(-10deg)}
+.tool-card strong{font-family:var(--display);font-size:1.1rem}
+
+/* Boutons : un petit rebond */
+.btn{transition:transform .12s,box-shadow .12s,background .15s;box-shadow:0 3px 0 color-mix(in srgb,var(--cobalt) 45%,#000 10%)}
+.btn.ghost{box-shadow:0 3px 0 color-mix(in srgb,var(--line) 90%,transparent)}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px);box-shadow:none}
+
+/* Vocabulaire : images, lignes colorées */
+.picto{display:inline-grid;place-items:center;font-size:1.6rem;line-height:1;width:2.2rem;height:2.2rem;vertical-align:middle}
+.picto-lettre{border-radius:50%;background:var(--pc);color:#fff;font:800 1.1rem var(--display);width:1.9rem;height:1.9rem;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.picto-xl{font-size:4.2rem;width:auto;height:auto;animation:col-pop .45s cubic-bezier(.3,1.6,.5,1)}
+.picto-xl.picto-lettre{width:4.5rem;height:4.5rem;font-size:2.4rem}
+@keyframes col-pop{from{transform:scale(.4) rotate(-12deg)}}
+.td-picto{width:3rem;text-align:center}
+.vocab{border-radius:18px;overflow:hidden;box-shadow:0 4px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.vocab tbody tr:nth-child(4n+1){background:var(--pastel-1)}
+.vocab tbody tr:nth-child(4n+2){background:var(--pastel-2)}
+.vocab tbody tr:nth-child(4n+3){background:var(--pastel-3)}
+.vocab tbody tr:nth-child(4n+4){background:var(--pastel-4)}
+.vocab tbody tr{transition:transform .15s}
+.vocab tbody tr:hover{transform:scale(1.01)}
+.vocab thead{background:var(--niveau,var(--cobalt));color:#fff}
+.vocab th{border-bottom:0}
+
+/* Flashcards : une vraie carte */
+.flashcard{border:4px solid var(--niveau,var(--cobalt));border-radius:26px;background:
+  radial-gradient(circle at 12% 18%,color-mix(in srgb,var(--amarillo) 35%,transparent) 0 28px,transparent 29px),
+  radial-gradient(circle at 90% 85%,color-mix(in srgb,var(--rosa) 22%,transparent) 0 40px,transparent 41px),var(--surface);
+  box-shadow:0 8px 0 color-mix(in srgb,var(--niveau,var(--cobalt)) 55%,#000 5%);transition:transform .2s}
+.flashcard:hover{transform:rotate(-1deg) translateY(-2px)}
+.flashcard.back{background:radial-gradient(circle at 85% 15%,color-mix(in srgb,var(--verde) 25%,transparent) 0 36px,transparent 37px),var(--pastel-2)}
+
+/* Thème de chapitre */
+.theme-head{background:var(--surface);border-radius:20px;padding:1rem 1.2rem;border:2px dashed color-mix(in srgb,var(--niveau,var(--cobalt)) 45%,transparent)}
+.notions li::marker{content:"⭐ "}
+.phrases li::marker{content:"💬 "}
+
+/* Pastilles et puces */
+.pill{border-radius:999px}
+
+/* Animations douces à l'apparition */
+@media (prefers-reduced-motion: no-preference){
+  main > *{animation:col-entre .35s ease-out both}
+  main > *:nth-child(2){animation-delay:.04s} main > *:nth-child(3){animation-delay:.08s} main > *:nth-child(4){animation-delay:.12s}
+  @keyframes col-entre{from{opacity:0;transform:translateY(8px)}}
+}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Bandeau du calendrier sur l'accueil */
+.cal-bandeau{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;text-decoration:none;color:#fff;border-radius:24px;padding:1rem 1.3rem;margin:1rem 0;background:var(--fond);box-shadow:0 6px 0 rgba(0,0,0,.18);position:relative;overflow:hidden;transition:transform .18s}
+.cal-bandeau:hover{transform:translateY(-3px) rotate(-.4deg)}
+.cal-bandeau .cb-ico{font-size:3.2rem;animation:cal-saute 2.5s ease-in-out infinite}
+.cal-bandeau strong{display:block;font:800 clamp(1.3rem,3vw,1.9rem)/1.1 var(--display)}
+.cal-bandeau span{opacity:.92}
+.cal-bandeau.clair{color:#2a1a08}
+.cal-bandeau .cb-go{margin-left:auto;background:#fff;color:#16203b;border-radius:999px;padding:.5rem 1rem;font-weight:800}
+.raccourcis{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem;margin:1rem 0}
+.raccourci{display:flex;align-items:center;gap:.8rem;text-decoration:none;color:inherit;border-radius:22px;padding:.9rem 1.1rem;border:2px solid var(--line);box-shadow:0 4px 0 color-mix(in srgb,var(--line) 80%,transparent);transition:transform .18s}
+.raccourci:hover{transform:translateY(-3px) rotate(-1deg)}
+.raccourci .illus{width:3.6rem;height:3.6rem;flex:none}
+.raccourci strong{font:800 1.15rem var(--display);display:block}
+.raccourci.r1{background:linear-gradient(180deg,#e63946 0 25%,#ffc93c 25% 75%,#e63946 75%);color:#2a0a00}
+.raccourci.r1 strong{color:#7a1010;background:#fffaf0;border-radius:8px;padding:0 .35rem;width:fit-content;margin-bottom:.2rem}
+.raccourci.r1 .rc-sous{background:#fffaf0;border-radius:8px;padding:0 .35rem}
+.raccourci.r2{background:var(--pastel-5)}
+
+/* ---------- Documents imprimables : plus de couleurs ---------- */
+.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.doc-tete{position:relative;border-width:4px;border-radius:18px;background:
+  radial-gradient(circle at 96% 12%,color-mix(in srgb,var(--c) 25%,#fff) 0 18mm,transparent 18.2mm),
+  radial-gradient(circle,color-mix(in srgb,var(--c) 18%,transparent) 1px,transparent 1.6px) 0 0/5mm 5mm,
+  linear-gradient(135deg,color-mix(in srgb,var(--c) 14%,#fff),#fff)}
+.doc-stickers{position:absolute;right:5mm;top:3mm;display:flex;gap:1mm}
+.doc-sticker{font-size:20pt;display:inline-block;background:#fff;border-radius:50%;width:12mm;height:12mm;display:grid;place-items:center;box-shadow:0 1mm 0 color-mix(in srgb,var(--c) 40%,#ccc);border:.6mm solid color-mix(in srgb,var(--c) 50%,#fff)}
+.doc-sticker.s0{transform:rotate(-8deg)}.doc-sticker.s1{transform:rotate(6deg) translateY(2mm)}.doc-sticker.s2{transform:rotate(-4deg)}.doc-sticker.s3{transform:rotate(9deg) translateY(1.5mm)}
+.doc-tete h1{padding-right:56mm}
+.doc-bloc{border-left:0;border-radius:4mm;padding:3mm 4mm;background:color-mix(in srgb,var(--c) 6%,#fff);border:.5mm solid color-mix(in srgb,var(--c) 22%,#fff)}
+.doc-bloc:nth-of-type(3n+2){background:#fff8e6;border-color:#f6dc9b}
+.doc-bloc:nth-of-type(3n+3){background:#eef6ff;border-color:#c5dcf7}
+.doc-bloc h2{display:inline-flex;align-items:center;gap:2mm;background:var(--c);color:#fff;border-radius:999px;padding:1mm 4mm;font-size:12.5pt;margin-bottom:2.5mm;box-shadow:0 .8mm 0 color-mix(in srgb,var(--c) 60%,#000)}
+.doc-culture{background:#eef8e8!important;border-color:#bfe0ad!important}
+.doc-culture h2{color:#fff;background:#3F7A26}
+.doc-ex-n{display:inline-grid;place-items:center;width:6.5mm;height:6.5mm;border-radius:50%;background:#fff;color:var(--c);font-weight:800}
+.doc-banque{border:0;background:#fff;border-radius:3mm;padding:2mm 3mm;display:flex;flex-wrap:wrap;gap:1.5mm;align-items:center}
+.doc-banque-t{font-weight:700;margin-right:1mm}
+.doc-tag{border-radius:999px;padding:.4mm 3mm;background:color-mix(in srgb,var(--c) 16%,#fff);border:.4mm solid color-mix(in srgb,var(--c) 45%,#fff);font-weight:700}
+.doc .picto{font-size:14pt;width:8mm;height:8mm}
+.doc .picto-lettre{width:6.5mm;height:6.5mm;font-size:10pt}
+.doc-picto{width:9mm;text-align:center}
+.doc-vocab tr:nth-child(odd){background:color-mix(in srgb,var(--c) 7%,#fff)}
+.doc-vocab td{border-bottom:0}
+.doc-vocab-grille>div{display:flex;align-items:center;gap:1.5mm}
+.doc-lettres li{display:flex;align-items:center;gap:1.5mm}
+.doc-lignes span{border-bottom:.3mm dashed #8a94b0}

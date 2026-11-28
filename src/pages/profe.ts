@@ -4,6 +4,7 @@ import { renderReglages, renderSauvegardes } from './profe/sauvegardes';
 import { renderSuivi } from './profe/suivi';
 import { renderCarnet } from './profe/carnet';
 import { renderSequences } from './profe/sequences';
+import { renderEvaluations } from './profe/evaluations';
 import { $ } from '../lib/ui';
 import { btnAide } from '../lib/aide';
 
@@ -11,7 +12,8 @@ const ONGLETS = [
   { id: '', label: '👥 Classes et sauvegardes' },
   { id: 'suivi', label: '📈 Suivi des chapitres' },
   { id: 'carnet', label: '📓 Carnet de bord' },
-  { id: 'sequences', label: '🗂 Séquences' }
+  { id: 'sequences', label: '🗂 Séquences' },
+  { id: 'evaluations', label: '📝 Évaluations' }
 ];
 
 export const profe: View = el => {
@@ -27,6 +29,7 @@ export const profe: View = el => {
   if (onglet === 'suivi') return renderSuivi(zone);
   if (onglet === 'carnet') return renderCarnet(zone);
   if (onglet === 'sequences') return renderSequences(zone);
+  if (onglet === 'evaluations') return renderEvaluations(zone);
 
   zone.innerHTML = `
     <p class="muted">Tes données sont gardées sur cet appareil et sauvegardées automatiquement dans ton espace en ligne. Le fichier de sauvegarde reste possible en secours.</p>

@@ -1,6 +1,7 @@
 import { state, update } from '../lib/state';
 import { speak, hasSpanishVoice, onVoices } from '../lib/speech';
 import { $, esc, shuffle, toast, onKeys } from '../lib/ui';
+import { pictoHtml } from '../lib/pictos';
 
 const say = (txt: string) => {
   if (!speak(txt, state.reglages.accent ?? 'es-ES')) toast(state.reglages.muet ? 'Son coupé' : 'Voix espagnole absente sur cet appareil');
@@ -18,6 +19,7 @@ export function flashcards(el: HTMLElement, vocab: [string, string][]): () => vo
       <div class="center">
         <span class="pill">${i + 1} / ${deck.length}</span>
         <button class="flashcard ${flipped ? 'back' : ''}" id="card" aria-label="Retourner la carte">
+          ${pictoHtml(es, fr, 'picto picto-xl')}
           <span class="huge" ${flipped !== frFirst ? '' : 'lang="es"'}>${esc(flipped ? back : front)}</span>
           ${flipped ? `<span class="muted">${esc(front)}</span>` : '<span class="muted small">Toucher pour retourner</span>'}
         </button>

@@ -10,6 +10,7 @@ import { btnAide } from '../lib/aide';
 import { blocDiaporamas, brancherDiaporamas, presenter } from './diaporama';
 import type { TypeDiapo } from '../lib/diapos';
 import { apresHistorique } from '../lib/overlay';
+import { pictoHtml } from '../lib/pictos';
 
 const JEUX: [string, string][] = [['quiz', '❓ Quiz'], ['memory', '🃏 Memory'], ['rosco', '🔤 Rosco'], ['ahorcado', '🪢 Pendu'], ['bomba', '💣 La bomba'], ['taboo', '🚫 Taboo'], ['loteria', '🎴 Lotería'], ['oca', '🦢 La oca'], ['dibujalo', '🖍 ¡Dibújalo!'], ['quefalta', '🧠 ¿Qué falta?']];
 
@@ -44,26 +45,26 @@ export const nivel: View = el => {
       <p class="row wrap small">${axe.themes.map((t, i) => `<a class="btn ${t === theme ? '' : 'ghost'} sm" href="#/nivel/${n}/${t.id}" ${t === theme ? 'aria-current="true"' : ''}>${i + 1}. ${esc(t.titreFr)}</a>`).join('')}</p>
     </section>
 
-    <h2>1 · Vocabulaire ${btnAide('ch-vocab')}</h2>
+    <h2 class="sec sec1"><span class="sec-n">1</span> 📚 Vocabulaire ${btnAide('ch-vocab')}</h2>
     <section class="panel stage" id="flash"></section>
     <div class="table-wrap"><table class="vocab">
-      <thead><tr><th scope="col">Espagnol</th><th scope="col">Français</th><th scope="col"><span class="sr-only">Écouter</span></th></tr></thead>
-      <tbody>${theme.vocab.map(([e, f], k) => `<tr><td lang="es"><strong>${esc(e)}</strong></td><td>${esc(f)}</td>
+      <thead><tr><th scope="col"><span class="sr-only">Image</span></th><th scope="col">Espagnol</th><th scope="col">Français</th><th scope="col"><span class="sr-only">Écouter</span></th></tr></thead>
+      <tbody>${theme.vocab.map(([e, f], k) => `<tr><td class="td-picto">${pictoHtml(e, f)}</td><td lang="es"><strong>${esc(e)}</strong></td><td>${esc(f)}</td>
         <td><button class="btn ghost sm" data-say="${k}" aria-label="Écouter ${esc(e)}">🔊</button></td></tr>`).join('')}</tbody>
     </table></div>
 
     <div class="idees">
-      <section class="panel"><h2>2 · Phrases modèles</h2><ul class="phrases">${theme.phrases.map(p => `<li lang="es">${esc(p)}</li>`).join('')}</ul></section>
-      <section class="panel"><h2>3 · Sujets d’oral</h2><ul class="phrases">${theme.parole.map(p => `<li lang="es">${esc(p)}</li>`).join('')}</ul></section>
+      <section class="panel"><h2><span class="sec-n">2</span> 💬 Phrases modèles</h2><ul class="phrases">${theme.phrases.map(p => `<li lang="es">${esc(p)}</li>`).join('')}</ul></section>
+      <section class="panel"><h2><span class="sec-n">3</span> 🗣 Sujets d’oral</h2><ul class="phrases">${theme.parole.map(p => `<li lang="es">${esc(p)}</li>`).join('')}</ul></section>
     </div>
 
     <section class="panel culture">
-      <h2>4 · 🌎 Ce que j’apprends sur le monde hispanique</h2>
+      <h2><span class="sec-n">4</span> 🌎 Ce que j’apprends sur le monde hispanique</h2>
       <ul>${theme.culture.map(c => `<li>${esc(c)}</li>`).join('')}</ul>
     </section>
 
     <section class="panel docs-eleves">
-      <h2>5 à 8 · Documents à imprimer ${btnAide('ch-docs')}</h2>
+      <h2><span class="sec-n">5</span> 🖨 Documents à imprimer ${btnAide('ch-docs')}</h2>
       <div class="row wrap">${(Object.keys(DOCS) as DocType[]).map(btnDoc).join('')}</div>
       <div class="row wrap">${(['carte-mentale', 'carte-mentale-vierge'] as RessChapitre[]).map(btnRess).join('')}</div>
       <p class="muted small">Cours, synthèse (une feuille), 3 exercices et leurs corrigés (fichier séparé, pour l’enseignante), et la carte mentale de la séquence (complète ou à compléter, format paysage). Aperçu, puis « Imprimer » ou « PDF ».</p>
@@ -81,7 +82,7 @@ export const nivel: View = el => {
     </section>
 
     <section class="panel ressources" id="ressources">
-      <h2>9 · 🧑‍🏫 Ressources pour l’enseignante ${btnAide('ch-ress')}</h2>
+      <h2><span class="sec-n">9</span> 🧑‍🏫 Ressources pour l’enseignante ${btnAide('ch-ress')}</h2>
       <h3>Ce chapitre</h3>
       <div class="row wrap">${(Object.keys(RESS_CHAPITRE) as RessChapitre[]).filter(r => !r.startsWith('carte-mentale')).map(btnRess).join('')}</div>
       <h3>L’axe ${axe.n}</h3>
@@ -91,7 +92,7 @@ export const nivel: View = el => {
     </section>
 
     <section class="panel jouer">
-      <h2>10 · 🎲 Jouer avec ce chapitre ${btnAide('ch-jeux')}</h2>
+      <h2><span class="sec-n">10</span> 🎲 Jouer avec ce chapitre ${btnAide('ch-jeux')}</h2>
       <div class="row wrap">${JEUX.map(([g, l]) => `<a class="btn sm" href="#/juegos/${g}?n=${n}&t=${theme.id}">${l}</a>`).join('')}</div>
     </section>`;
 

@@ -15,6 +15,10 @@ export type Classe = {
   id: string; nom: string; niveau: '5e' | '4e' | '3e'; eleves: Eleve[]; incompatibles: [string, string][];
   /** Rôles tournants : jour de la dernière séance et position dans la rotation. */
   roles?: { jour: string; tour: number };
+  /** Ruleta de la clase : élèves déjà passés sur chaque roue (id d'élèves). */
+  ruleta?: Record<string, string[]>;
+  /** Points bonus par élève (id → points). */
+  bonus?: Record<string, number>;
 };
 export type Plan = { id: string; classeId: string; nom: string; disposition: 'rangees' | 'ilots' | 'u'; places: (string | null)[] };
 export type Reglages = { muet: boolean; volume: number; police: 'standard' | 'dyslexie'; prenomProf: string; dedicace?: string; accent?: 'es-ES' | 'es-MX' };
@@ -35,7 +39,19 @@ export type Sequence = {
 };
 /** Diapositive modifiable : `corps` = une ligne par puce ; `reponse` = réponse cachée d'une mini-question. */
 export type Diapo = { ico?: string; titre: string; corps: string; reponse?: string; note?: string; grand?: boolean };
+/** Suivi des évaluations : qui doit rattraper, avec quel sujet, quels aménagements. */
+export type StatutEval = 'present' | 'absent' | 'rattrape' | 'dispense';
+export type EvalEleve = { statut: StatutEval; sujet?: 'A' | 'B'; date?: string; note?: string };
+export type Evaluation = {
+  id: string; classeId: string; titre: string; date: string; chapId?: string;
+  type: 'ecrit' | 'oral' | 'comprehension' | 'projet';
+  sujetA: string; sujetB: string; eleves: Record<string, EvalEleve>;
+};
 export type Data = {
+  /** Évaluations et rattrapages. */
+  evaluations: Evaluation[];
+  /** Aménagements par élève (id → libellés). */
+  amenagements: Record<string, string[]>;
   /** Séquences créées par l'enseignante. */
   sequences: Sequence[];
   /** Diaporamas modifiés, par clé « niveau:chapitre:apercu|synthese » (absent = version d'origine). */
@@ -48,6 +64,8 @@ export type Data = {
 export type Snapshot = { date: number; data: string };
 
 export const EMPTY: Data = {
+  evaluations: [],
+  amenagements: {},
   sequences: [],
   diapos: {},
   classes: [],
@@ -66,7 +84,7 @@ export function loadData(): Data {
 }
 
 /** Les points de retour concernent les classes, le suivi et le carnet ; pas les plans ni les réglages (muet, accent...). */
-const eleveData = (d: Data) => JSON.stringify([d.classes, d.suivi, d.seances]);
+const eleveData = (d: Data) => JSON.stringify([d.classes, d.suivi, d.seances, d.evaluations, d.amenagements]);
 
 /** Sauvegarde + point de retour automatique (l'état précédent est conservé). */
 export function saveData(data: Data): boolean {
