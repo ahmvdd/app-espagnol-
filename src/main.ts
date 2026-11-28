@@ -6,6 +6,7 @@ import '@fontsource/opendyslexic/700.css';
 import './styles/tokens.css';
 import './styles/base.css';
 import './styles/college.css';
+import './styles/muertos.css';
 
 import { registerSW } from 'virtual:pwa-register';
 import { route, start } from './router';

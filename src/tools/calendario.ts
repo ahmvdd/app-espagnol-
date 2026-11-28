@@ -76,6 +76,7 @@ const calendario: Tool = (el, params) => {
           <p class="cal-sur" lang="es">${avent ? '24 sorpresas hasta Navidad' : `12 sorpresas para ${esc(mes.es)}`}</p>
           <h2 lang="es">${esc(mes.titulo)}</h2>
           <p class="cal-sous">Une mini-activité de 5 minutes par case : en rituel d’entrée ou pour finir la séance.</p>
+          ${mes.id === 'noviembre' || mes.id === 'octubre' ? '<p><a class="dm-lien" href="#/herramientas/dia-de-muertos">💀 Especial Día de Muertos : 6 activités →</a></p>' : ''}
         </header>
         <div class="cal-grille ${avent ? 'cal-grille-avent' : ''}">
           ${mes.casillas.map((cas, i) => {

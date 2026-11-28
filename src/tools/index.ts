@@ -2,6 +2,7 @@ import minuteur from './minuteur';
 import ruleta from './ruleta';
 import ruletaClase from './ruletaClase';
 import calendario from './calendario';
+import muertos from './muertos';
 import equipos from './equipos';
 import congelados from './congelados';
 import voz from './voz';
@@ -21,6 +22,7 @@ export type ToolInfo = { id: string; nom: string; es: string; desc: string; icon
 
 export const TOOLS: ToolInfo[] = [
   { id: 'minuteur', nom: 'Minuteur', es: 'El cronómetro', desc: 'Minuteur géant', icon: '⏱', run: minuteur },
+  { id: 'dia-de-muertos', nom: 'Especial Día de Muertos', es: 'Día de Muertos', desc: 'Ofrenda, calaveritas, atelier calavera, pan de muerto, escape game', icon: '💀', run: muertos },
   { id: 'calendario', nom: 'Calendriers de classe', es: 'El calendario', desc: 'Calendrier de l’Avent et un calendrier par mois : 5 min de fête', icon: '🎄', run: calendario },
   { id: 'ruleta-clase', nom: 'La ruleta de la clase', es: 'La ruleta de la clase', desc: 'Secrétaire, mini-prof, leçon récitée : 3 roues et points bonus', icon: '🎡', run: ruletaClase },
   { id: 'ruleta', nom: 'Roulette', es: 'La ruleta', desc: 'Tirer un élève au sort', icon: '🎯', run: ruleta },
