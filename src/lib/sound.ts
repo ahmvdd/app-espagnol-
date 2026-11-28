@@ -25,3 +25,38 @@ function tone(freq: number, dur: number, gain = 0.15, delay = 0): void {
 export const beep = (freq = 660, dur = 0.2) => tone(freq, dur);
 export const chime = () => [523, 659, 784].forEach((f, i) => tone(f, 0.7, 0.15, i * 0.25));
 export const gong = () => [110, 220, 331, 440, 554].forEach((f, i) => tone(f, 3, 0.22 / (i + 1)));
+
+/** Bruit blanc filtré : base des sons de roue et d'applaudissements. */
+function bruit(t0: number, dur: number, freq: number, q: number, gain: number): void {
+  if (!ctx) return;
+  const n = Math.max(1, Math.floor(ctx.sampleRate * dur));
+  const buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+  const src = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+  src.buffer = buf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+  g.gain.value = gain * volume;
+  src.connect(f); f.connect(g); g.connect(ctx.destination);
+  src.start(t0);
+}
+const audio = () => {
+  if (muted) return null;
+  try { ctx ??= new AudioContext(); if (ctx.state === 'suspended') void ctx.resume(); return ctx; } catch { return null; }
+};
+
+/** « Tac » de la languette de la roue, à chaque case qui passe. */
+export function clic(): void {
+  const c = audio(); if (!c) return;
+  bruit(c.currentTime, 0.03, 2400, 3, 0.9);
+  tone(1300, 0.04, 0.05);
+}
+
+/** Applaudissements de la classe (environ 2,5 s) et petite fanfare. */
+export function applaudissements(dur = 2.6): void {
+  const c = audio(); if (!c) return;
+  const t0 = c.currentTime;
+  [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.35, 0.12, i * 0.11));
+  for (let t = 0; t < dur; t += 0.012 + Math.random() * 0.02) {
+    const env = Math.min(1, t / 0.35) * Math.min(1, (dur - t) / 0.9);
+    bruit(t0 + 0.15 + t, 0.025 + Math.random() * 0.03, 1000 + Math.random() * 2200, 1.2, 0.55 * env * (0.5 + Math.random() * 0.5));
+  }
+}

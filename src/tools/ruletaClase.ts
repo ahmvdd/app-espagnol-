@@ -3,19 +3,19 @@ import type { Classe, Eleve } from '../lib/storage';
 import { state, update } from '../lib/state';
 import { classeOptions, currentClasseId, rememberClasse } from '../lib/classes';
 import { svgAlumno, svgMiniProfe, svgSecretario } from '../lib/illus';
-import { beep, chime } from '../lib/sound';
+import { applaudissements, beep, clic } from '../lib/sound';
 import { $, $$, esc, pick, reducedMotion, timers, toast } from '../lib/ui';
 
 /**
- * La ruleta de la clase : trois roues (secrétaire, mini-prof, élève au hasard).
+ * La ruleta de la clase : trois roues (secrétaire, mini-prof, élève qui récite la leçon).
  * Personne ne retombe deux fois sur la même roue tant que toute la classe n'est pas passée.
- * Les points bonus s'ajoutent tout seuls (rôles) ou d'un clic (bonne réponse).
+ * Les points bonus s'ajoutent tout seuls (rôles) ou d'un clic (leçon bien récitée).
  */
 type Roue = 'secretario' | 'miniprofe' | 'alumno';
 const ROUES: { id: Roue; es: string; fr: string; svg: () => string; bonus: number; quoi: string }[] = [
   { id: 'secretario', es: 'El/La secretario/a', fr: 'Secrétaire', svg: svgSecretario, bonus: 1, quoi: 'Note la date et les mots nouveaux au tableau' },
   { id: 'miniprofe', es: 'El/La mini-profe', fr: 'Mini-prof', svg: svgMiniProfe, bonus: 1, quoi: 'Fait la correction ou rappelle la leçon d’hier' },
-  { id: 'alumno', es: 'El/La alumno/a', fr: 'Élève au hasard', svg: svgAlumno, bonus: 1, quoi: 'Répond à la question : +1 si c’est réussi' }
+  { id: 'alumno', es: '¡Recita la lección!', fr: 'Récite la leçon', svg: svgAlumno, bonus: 1, quoi: 'Récite la leçon du jour : +1 si c’est bien su' }
 ];
 const COULEURS = ['#c60b1e', '#ffc400', '#e85d04', '#ffe08a'];
 const TEXTE = (i: number) => (i % 4 === 0 || i % 4 === 2 ? '#fff' : '#5a1a00');
@@ -66,6 +66,22 @@ const ruletaClase: Tool = el => {
     return pick(pool);
   };
 
+  /** Un « tac » chaque fois qu'une case passe sous la flèche : il ralentit avec la roue. */
+  let raf = 0;
+  const suivreTacs = (roue: HTMLElement, pas: number) => {
+    cancelAnimationFrame(raf);
+    const lire = () => { const m = new DOMMatrix(getComputedStyle(roue).transform); return (Math.atan2(m.b, m.a) * 180) / Math.PI; };
+    let avant = lire(), cumul = 0, dernier = 0;
+    const tick = () => {
+      const a = lire(); let d = a - avant; if (d < -180) d += 360; if (d > 180) d -= 360;
+      avant = a; cumul += d;
+      const k = Math.floor(cumul / pas);
+      if (k !== dernier) { dernier = k; clic(); }
+      if (tourne) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+  };
+
   const lancer = (r: Roue) => {
     const c = classe();
     if (!c || tourne) return;
@@ -79,7 +95,7 @@ const ruletaClase: Tool = el => {
     svg.style.transform = `rotate(${angle[r]}deg)`;
     tourne = true;
     $$<HTMLButtonElement>('[data-tirer]', el).forEach(b => b.disabled = true);
-    if (duree) { let k = 0; t.every(() => { if (k++ < 26) beep(500 + (k % 2) * 120, 0.03); }, 140); }
+    if (duree) suivreTacs(svg, 360 / n);
     t.after(() => {
       t.clear();
       tourne = false;
@@ -89,7 +105,7 @@ const ruletaClase: Tool = el => {
         c.ruleta = { ...c.ruleta, [r]: [...(c.ruleta?.[r] ?? []), e.id] };
         if (r !== 'alumno') c.bonus = { ...c.bonus, [e.id]: (c.bonus?.[e.id] ?? 0) + roue.bonus };
       });
-      chime();
+      applaudissements();
       render(r);
     }, duree + 150);
   };
@@ -130,7 +146,7 @@ const ruletaClase: Tool = el => {
               <div class="roue-centre" aria-hidden="true">${r.svg()}</div>
             </div>
             <p class="rc-gagnant" aria-live="polite">${g ? `<b>${esc(g.prenom)}</b>${r.id !== 'alumno' ? ` <span class="rc-plus">+${r.bonus} ⭐</span>` : ''}` : '<span class="muted">¿Quién será?</span>'}</p>
-            ${g && r.id === 'alumno' ? `<div class="row center-row"><button class="btn ok sm" data-bien="${g.id}">✓ Bien répondu +1 ⭐</button></div>` : ''}
+            ${g && r.id === 'alumno' ? `<div class="row center-row"><button class="btn ok sm" data-bien="${g.id}">✓ Leçon bien sue +1 ⭐</button></div>` : ''}
             <button class="btn bigbtn rc-btn" data-tirer="${r.id}" lang="es">¡Girar!</button>
             <p class="muted small">${p.size} / ${c.eleves.length} déjà passés</p>
           </section>`;
@@ -139,7 +155,7 @@ const ruletaClase: Tool = el => {
           <h3 lang="es">⭐ Puntos extra</h3>
           ${classement.length ? `<ol class="rc-classement">${classement.map(({ e, pts }, i) => `<li><span class="rc-rang">${i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</span><b>${esc(e.prenom)}</b><span class="rc-pts">${pts}</span>
             <button class="btn ghost sm" data-plus="${e.id}" aria-label="+1 pour ${esc(e.prenom)}">+1</button><button class="btn ghost sm" data-moins="${e.id}" aria-label="−1 pour ${esc(e.prenom)}">−1</button></li>`).join('')}</ol>`
-            : '<p class="muted">Les points bonus apparaîtront ici : +1 pour le ou la secrétaire et le ou la mini-prof, +1 pour une bonne réponse.</p>'}
+            : '<p class="muted">Les points bonus apparaîtront ici : +1 pour le ou la secrétaire et le ou la mini-prof, +1 pour une leçon bien récitée.</p>'}
           <div class="row wrap center-row">
             <button class="btn ghost sm" id="raz-tours">↺ Remettre les roues à zéro</button>
             <button class="btn ghost sm" id="raz-points">🗑 Remettre les points à zéro</button>
@@ -159,7 +175,7 @@ const ruletaClase: Tool = el => {
   };
 
   render();
-  return () => t.clear();
+  return () => { t.clear(); cancelAnimationFrame(raf); };
 };
 
 export default ruletaClase;

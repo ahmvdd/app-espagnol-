@@ -85,7 +85,7 @@ export const inicio: View = el => {
       <span class="cb-go">Ouvrir ${avent ? '🎁' : '📅'}</span>
     </a>
     <div class="raccourcis">
-      <a class="raccourci r1" href="#/herramientas/ruleta-clase">${svgSecretario()}<span><strong lang="es">La ruleta de la clase</strong><span class="small rc-sous">Secrétaire, mini-prof, élève au hasard</span></span>${svgMiniProfe()}</a>
+      <a class="raccourci r1" href="#/herramientas/ruleta-clase">${svgSecretario()}<span><strong lang="es">La ruleta de la clase</strong><span class="small rc-sous">Secrétaire, mini-prof, la leçon récitée</span></span>${svgMiniProfe()}</a>
       <a class="raccourci r2" href="#/profe/evaluations"><span class="ico" aria-hidden="true" style="font-size:2.6rem">📝</span><span><strong>Rattrapages</strong><span class="small">Qui doit rattraper, quel sujet, quels aménagements</span></span></a>
     </div>
 
