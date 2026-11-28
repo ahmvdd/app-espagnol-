@@ -3,7 +3,7 @@ import type { Classe, Eleve } from '../lib/storage';
 import { state, update } from '../lib/state';
 import { classeOptions, currentClasseId, rememberClasse } from '../lib/classes';
 import { svgAlumno, svgMiniProfe, svgSecretario } from '../lib/illus';
-import { applaudissements, beep, clic } from '../lib/sound';
+import { applaudissements, beep, clic, debloquerSon, isMuted } from '../lib/sound';
 import { $, $$, esc, pick, reducedMotion, timers, toast } from '../lib/ui';
 
 /**
@@ -46,15 +46,18 @@ const ruletaClase: Tool = el => {
   let src = currentClasseId();
   const angle: Record<Roue, number> = { secretario: 0, miniprofe: 0, alumno: 0 };
   const gagnant: Partial<Record<Roue, Eleve>> = {};
-  let tourne = false;
+  /** Roues en train de tourner, avec l'élève déjà choisi (pour ne pas tirer le même sur deux roues). */
+  const enCours: Partial<Record<Roue, Eleve>> = {};
+  let finies: Roue[] = [];
+  const tourne = () => Object.keys(enCours).length > 0;
 
   const classe = () => state.classes.find(c => c.id === src);
   const passes = (c: Classe, r: Roue) => new Set(c.ruleta?.[r] ?? []);
 
-  /** Tire un élève qui n'est pas encore passé sur cette roue (et pas déjà pris sur une autre roue aujourd'hui). */
+  /** Tire un élève qui n'est pas encore passé sur cette roue (et pas déjà pris sur une autre roue). */
   const tirer = (c: Classe, r: Roue): Eleve => {
     const deja = passes(c, r);
-    const pris = new Set(Object.entries(gagnant).filter(([k]) => k !== r).map(([, e]) => e!.id));
+    const pris = new Set([...Object.entries(gagnant), ...Object.entries(enCours)].filter(([k]) => k !== r).map(([, e]) => e!.id));
     let pool = c.eleves.filter(e => !deja.has(e.id) && !pris.has(e.id));
     if (!pool.length) pool = c.eleves.filter(e => !deja.has(e.id));
     if (!pool.length) {
@@ -67,9 +70,8 @@ const ruletaClase: Tool = el => {
   };
 
   /** Un « tac » chaque fois qu'une case passe sous la flèche : il ralentit avec la roue. */
-  let raf = 0;
-  const suivreTacs = (roue: HTMLElement, pas: number) => {
-    cancelAnimationFrame(raf);
+  const rafs: Partial<Record<Roue, number>> = {};
+  const suivreTacs = (r: Roue, roue: HTMLElement, pas: number) => {
     const lire = () => { const m = new DOMMatrix(getComputedStyle(roue).transform); return (Math.atan2(m.b, m.a) * 180) / Math.PI; };
     let avant = lire(), cumul = 0, dernier = 0;
     const tick = () => {
@@ -77,38 +79,54 @@ const ruletaClase: Tool = el => {
       avant = a; cumul += d;
       const k = Math.floor(cumul / pas);
       if (k !== dernier) { dernier = k; clic(); }
-      if (tourne) raf = requestAnimationFrame(tick);
+      if (enCours[r]) rafs[r] = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
+    rafs[r] = requestAnimationFrame(tick);
   };
 
   const lancer = (r: Roue) => {
     const c = classe();
-    if (!c || tourne) return;
+    if (!c || enCours[r]) return;
+    debloquerSon();
     const e = tirer(c, r), n = c.eleves.length, i = c.eleves.findIndex(x => x.id === e.id);
+    enCours[r] = e;
+    delete gagnant[r];
     const centre = ((i + 0.5) * 360) / n;
     const actuel = ((angle[r] % 360) + 360) % 360;
     angle[r] += 360 * 5 + ((360 - centre - actuel) % 360 + 360) % 360;
-    const svg = $<HTMLElement>(`[data-roue="${r}"] .roue-tourne`, el);
-    const duree = reducedMotion() ? 0 : 4200;
+    const zone = $<HTMLElement>(`[data-roue="${r}"]`, el);
+    const svg = $<HTMLElement>('.roue-tourne', zone);
+    const duree = reducedMotion() ? 0 : 4200 + Math.random() * 600;
     svg.style.transition = `transform ${duree}ms cubic-bezier(.12,.75,.12,1)`;
     svg.style.transform = `rotate(${angle[r]}deg)`;
-    tourne = true;
-    $$<HTMLButtonElement>('[data-tirer]', el).forEach(b => b.disabled = true);
-    if (duree) suivreTacs(svg, 360 / n);
+    $<HTMLButtonElement>('[data-tirer]', zone).disabled = true;
+    $('.rc-gagnant', zone).innerHTML = '<span class="muted">…</span>';
+    $('[data-bien]', zone)?.remove();
+    if (duree) suivreTacs(r, svg, 360 / n);
     t.after(() => {
-      t.clear();
-      tourne = false;
+      if (rafs[r]) cancelAnimationFrame(rafs[r]!);
+      delete enCours[r];
       gagnant[r] = e;
+      finies.push(r);
       const roue = ROUES.find(x => x.id === r)!;
       update(() => {
         c.ruleta = { ...c.ruleta, [r]: [...(c.ruleta?.[r] ?? []), e.id] };
         if (r !== 'alumno') c.bonus = { ...c.bonus, [e.id]: (c.bonus?.[e.id] ?? 0) + roue.bonus };
       });
+      if (tourne()) {
+        // Les autres roues tournent encore : on affiche juste ce prénom, sans tout redessiner.
+        $('.rc-gagnant', zone).innerHTML = `<b class="rc-pop">${esc(e.prenom)}</b>`;
+        beep(880, 0.15);
+        return;
+      }
       applaudissements();
-      render(r);
+      const vient = finies; finies = [];
+      render(vient);
     }, duree + 150);
   };
+
+  /** Les trois roues en même temps (chaque élève est différent). */
+  const lancerTout = () => { if (!tourne()) ROUES.forEach(r => lancer(r.id)); };
 
   const ajouterBonus = (id: string, n = 1) => {
     const c = classe(); if (!c) return;
@@ -117,7 +135,8 @@ const ruletaClase: Tool = el => {
     render();
   };
 
-  const render = (vientDe?: Roue) => {
+  const render = (vientDe: Roue[] = []) => {
+    if (tourne()) return; // ne jamais redessiner pendant qu'une roue tourne
     const c = classe();
     if (!c || c.eleves.length < 2) {
       el.innerHTML = `<div class="ruleta-clase">
@@ -134,9 +153,11 @@ const ruletaClase: Tool = el => {
           <h2 lang="es">🎡 La ruleta de la clase</h2>
           <label class="field">Classe <select id="src">${classeOptions(src)}</select></label>
         </div>
+        ${isMuted() ? '<p class="rc-muet">🔇 Le son est coupé : pas de « tac » ni d’applaudissements. <button class="btn sm" id="rc-son">🔊 Activer le son</button></p>' : ''}
+        <div class="rc-tout"><button class="btn bigbtn rc-btn rc-btn-tout" id="rc-tout" lang="es">🎡🎡🎡 ¡Girar las tres!</button></div>
         <div class="rc-roues">${ROUES.map(r => {
           const p = passes(c, r.id), g = gagnant[r.id];
-          return `<section class="rc-roue ${vientDe === r.id ? 'rc-vient' : ''}" data-roue="${r.id}">
+          return `<section class="rc-roue ${vientDe.includes(r.id) ? 'rc-vient' : ''}" data-roue="${r.id}">
             <div class="rc-perso">${r.svg()}</div>
             <h3 lang="es">${r.es}</h3>
             <p class="rc-quoi">${r.quoi}</p>
@@ -164,6 +185,8 @@ const ruletaClase: Tool = el => {
       </div>`;
     $<HTMLSelectElement>('#src', el).onchange = e => { src = (e.target as HTMLSelectElement).value; rememberClasse(src); for (const k in gagnant) delete gagnant[k as Roue]; render(); };
     $$('[data-tirer]', el).forEach(b => b.onclick = () => lancer(b.dataset.tirer as Roue));
+    $('#rc-tout', el).onclick = () => { $<HTMLButtonElement>('#rc-tout', el).disabled = true; lancerTout(); };
+    $('#rc-son', el)?.addEventListener('click', () => { update(s2 => { s2.reglages.muet = false; }); debloquerSon(); render(); });
     $$('[data-bien]', el).forEach(b => b.onclick = () => { ajouterBonus(b.dataset.bien!); delete gagnant.alumno; render(); });
     $$('[data-plus]', el).forEach(b => b.onclick = () => ajouterBonus(b.dataset.plus!));
     $$('[data-moins]', el).forEach(b => b.onclick = () => ajouterBonus(b.dataset.moins!, -1));
@@ -175,7 +198,7 @@ const ruletaClase: Tool = el => {
   };
 
   render();
-  return () => { t.clear(); cancelAnimationFrame(raf); };
+  return () => { t.clear(); Object.values(rafs).forEach(id => cancelAnimationFrame(id!)); for (const k in enCours) delete enCours[k as Roue]; };
 };
 
 export default ruletaClase;

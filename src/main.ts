@@ -12,7 +12,7 @@ import { registerSW } from 'virtual:pwa-register';
 import { route, start } from './router';
 import { requestPersistence, shouldRemindBackup } from './lib/storage';
 import { state, update, subscribe } from './lib/state';
-import { setMuted, setVolume } from './lib/sound';
+import { setMuted, setVolume, debloquerSon } from './lib/sound';
 import { $ } from './lib/ui';
 import { activerAides } from './lib/aide';
 
@@ -31,6 +31,8 @@ import { espace, LIBELLES } from './pages/espace';
 import { demarrer, espaceActif, getStatut, onStatut } from './lib/sync';
 
 registerSW({ immediate: true });
+// Premier geste sur la page : on débloque le son (navigateurs mobiles, iPad, TNI)
+addEventListener('pointerdown', debloquerSon, { once: true, capture: true });
 activerAides();
 requestPersistence();
 

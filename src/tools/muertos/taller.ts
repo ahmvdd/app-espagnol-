@@ -3,6 +3,7 @@ import { speak } from '../../lib/speech';
 import { applaudissements, clic } from '../../lib/sound';
 import { $, $$, esc } from '../../lib/ui';
 import { petales } from './commun';
+import { apercu } from '../../lib/documents';
 
 /** Couleurs : [masculin, féminin, masc. pluriel, fém. pluriel], code couleur. */
 const COLORES: { es: [string, string, string, string]; hex: string }[] = [
@@ -31,6 +32,20 @@ const ZONES: Record<string, { es: string; g: 0 | 1 | 2 | 3; forme: string }> = {
 };
 const verbe = (g: number) => (g >= 2 ? 'son' : 'es');
 const maj = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/** Fiche imprimable : la calavera (coloriée ou vierge), son nom, sa description ou des lignes à remplir. */
+function fiche(c: Record<string, string>, nom: string, texte: string, vierge: boolean): string {
+  return `<article class="doc dm-doc">
+    <header class="dm-doc-tete"><span class="dm-doc-site">Clase Viva · Día de Muertos</span>
+      <h1 lang="es">${vierge ? 'Colorea tu calavera' : esc(nom || 'Mi calavera')}</h1>
+      <p>${vierge ? 'Nombre : ______________________ &nbsp; Clase : ________' : 'El taller de la calavera'}</p></header>
+    <div class="dm-doc-dessin">${calaveraColoriage(vierge ? {} : c)}</div>
+    ${vierge ? `<p class="dm-doc-consigne" lang="es">1. Colorea la calavera. 2. Descríbela: colores y formas.</p>
+      <p class="dm-doc-mots" lang="es">rojo/a · naranja · amarillo/a · verde · azul · morado/a · rosa · blanco/a · negro/a — redondo/a · en forma de corazón · en forma de flor</p>
+      <div class="doc-lignes"><span></span><span></span><span></span><span></span></div>`
+      : `<p class="dm-doc-texte" lang="es">${esc(texte)}</p>`}
+  </article>`;
+}
 
 type Galerie = { c: Record<string, string>; texte: string; nom: string };
 const CLE = 'muertos.galeria';
@@ -69,10 +84,14 @@ export function taller(el: HTMLElement): void {
             <button class="btn dm-btn" id="dm-garder">🖼 Exposer dans la galerie</button>
             <button class="btn ghost sm" id="dm-raz">↺ Nouvelle calavera</button>
           </div>
+          <div class="row wrap">
+            <button class="btn ghost sm" id="dm-imprimer">🖨 Imprimer ma calavera</button>
+            <button class="btn ghost sm" id="dm-vierge">🖨 Calavera à colorier sur papier</button>
+          </div>
           <p class="dm-modele-txt" id="dm-modele-txt" lang="es" hidden></p>
         </div>
       </div>
-      ${gal.length ? `<h3 class="dm-mur-titre" lang="es">🖼 La galería <span class="pill">${gal.length}</span></h3>
+      ${gal.length ? `<h3 class="dm-mur-titre" lang="es">🖼 La galería <span class="pill">${gal.length}</span> <button class="btn ghost sm" id="dm-imp-gal">🖨 Imprimer la galerie</button></h3>
       <div class="dm-galerie">${gal.map((g, i) => `<figure class="dm-cadre">${calaveraColoriage(g.c)}<figcaption><b lang="es">${esc(g.nom || 'Calavera ' + (i + 1))}</b><span lang="es">${esc(g.texte)}</span></figcaption><button class="dm-post-x" data-x="${i}" aria-label="Retirer">✕</button></figure>`).join('')}</div>` : ''}`;
 
     $$('[data-c]', el).forEach(b => b.onclick = () => { pinceau = Number(b.dataset.c); $$('[data-c]', el).forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-checked', String(x === b)); }); });
@@ -98,6 +117,9 @@ export function taller(el: HTMLElement): void {
       petales($('.dm-galerie', el), 24);
     };
     $('#dm-raz', el).onclick = () => { couleurs = {}; render(); };
+    $('#dm-imprimer', el).onclick = () => apercu('Ma calavera', fiche(couleurs, nom.trim(), texte.trim() || modele(), false));
+    $('#dm-vierge', el).onclick = () => apercu('Calavera à colorier', fiche({}, '', '', true));
+    $('#dm-imp-gal', el)?.addEventListener('click', () => apercu('La galería de calaveras', gal.map(g => fiche(g.c, g.nom, g.texte, false)).join('')));
     $$('[data-x]', el).forEach(b => b.onclick = () => { const g = lire(); g.splice(Number(b.dataset.x), 1); ecrire(g); render(); });
   };
   render();
